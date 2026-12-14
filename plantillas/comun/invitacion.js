@@ -12,8 +12,8 @@ const SALON = {
   direccion: 'Calle 20 de Noviembre #101, Col. Emiliano Zapata',
   ciudad: 'Puente de Ixtla, Morelos',
   mapa: 'Calle 20 de Noviembre 101, Col. Emiliano Zapata, Puente de Ixtla, Morelos',
-  foto: RAIZ + 'comun/salon/fachada.jpg',
-  pie: 'Busca nuestra fachada azul con el letrero pintado del salón.'
+  foto: RAIZ + 'comun/salon/fachada-2.jpg',
+  pie: 'Busca nuestra fachada azul con el portón blanco.'
 };
 const C = window.CONFIG;
 const E = Object.assign({}, C.EVENTO);
