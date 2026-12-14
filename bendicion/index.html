@@ -132,6 +132,19 @@ footer .wa{font:15px 'Cinzel',serif;letter-spacing:.1em;margin-top:8px;color:#f1
 #music svg{width:22px;height:22px}
 #music[aria-pressed=true]{animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(230,196,109,.15)}}
+.fup{display:grid;gap:12px;margin-top:22px;text-align:left}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:24px}
+.fgrid button{padding:0;border:0;background:#0b1530;cursor:zoom-in;border-radius:4px;overflow:hidden}
+.fgrid img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+#fotoView{position:fixed;inset:0;z-index:40;background:rgba(3,6,14,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px}
+#fotoView[hidden]{display:none}
+#fotoView img{max-width:100%;max-height:78vh;border-radius:4px}
+#fotoView p{margin:0;color:#f1e6c6;font-style:italic;font-size:18px}
+.pfotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pfotos .pf{display:grid;gap:6px;padding:8px;border:1px solid rgba(255,255,255,.1);border-radius:8px}
+.pfotos .pf img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;background:#111}
+.pfotos .pf small{color:var(--soft);font-size:14px}
+.pfotos .pf .btn{width:100%}
 
 .reveal{opacity:0;transform:translateY(22px);transition:opacity .9s ease,transform .9s ease}
 .reveal.in{opacity:1;transform:none}
@@ -368,6 +381,20 @@ label.btn{display:inline-flex}
     </div>
   </section>
 
+  <section id="fotos" hidden>
+    <div class="wrap reveal">
+      <h2 class="script gold">Fotos de los invitados</h2>
+      <p class="lead">¿Tomaste fotos en la bendición? Compártelas con nosotros.</p>
+      <div class="fup">
+        <div><label for="fotoNom">TU NOMBRE</label><input id="fotoNom" maxlength="60" placeholder="Nombre"></div>
+        <button class="btn solid" type="button" id="fotoBtn">SUBE TUS FOTOS</button>
+        <input id="fotoFile" type="file" accept="image/*" multiple hidden>
+        <p class="status" id="fotoStatus" role="status"></p>
+      </div>
+      <div class="fgrid" id="fgrid"></div>
+    </div>
+  </section>
+
   <footer>
     <img class="mono" data-mono src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
     <p class="t script gold">¡Gracias por acompañarnos!</p>
@@ -437,6 +464,14 @@ label.btn{display:inline-flex}
         <div id="ganadores" class="plist"></div>
       </div>
 
+      <div id="fotosBox" hidden>
+        <h3 class="cin">Fotos de los invitados</h3>
+        <p class="note" style="text-align:left">Las fotos nuevas quedan ocultas hasta que tocas MOSTRAR. Para descargarlas todas, abre la carpeta en Google Drive y elige Descargar.</p>
+        <div class="ptools"><a class="btn small" id="driveLink" target="_blank" rel="noopener">ABRIR CARPETA EN GOOGLE DRIVE</a></div>
+        <p class="status" id="fpStatus" role="status"></p>
+        <div id="pFotos" class="pfotos"></div>
+      </div>
+
       <h3 class="cin">Libro de buenos deseos</h3>
       <div id="pFirmas" class="plist"></div>
     </div>
@@ -454,6 +489,13 @@ label.btn{display:inline-flex}
   </div>
 </div>
 
+<div id="fotoView" role="dialog" aria-label="Foto" hidden>
+  <img id="fvImg" alt="">
+  <p id="fvCap"></p>
+  <button class="btn small" type="button" id="fvClose">CERRAR</button>
+</div>
+
+<audio id="bgm" loop preload="none"></audio>
 <button id="music" type="button" aria-pressed="false" aria-label="Activar música">
   <svg id="icoOff" viewBox="0 0 24 24" fill="currentColor"><path d="M9 18V6l10-2v11.5A2.5 2.5 0 1 1 17 13V7.4l-6 1.2v9.9A2.5 2.5 0 1 1 9 18z" opacity=".55"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="1.8"/></svg>
   <svg id="icoOn" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M9 18V6l10-2v11.5A2.5 2.5 0 1 1 17 13V7.4l-6 1.2v9.9A2.5 2.5 0 1 1 9 18z"/></svg>
@@ -479,6 +521,10 @@ const CONFIG = {
   URL_PUBLICA: 'https://salonsanandres.github.io/bendicion/',
   // true: cada pase lleva un número de boleto y el panel tiene la rifa (útil para posadas de empresa).
   RIFA: true,
+  // Archivo de música de fondo (junto a la invitación). Vacío: campanitas generadas en el navegador.
+  MUSICA: 'musica.mp3',
+  // true: los invitados pueden subir fotos (solo con Google Sheets; el anfitrión las aprueba en el panel).
+  FOTOS: true,
   // Textos de "Cómo llegar". Vacíos no se muestran.
   ESTACIONAMIENTO: '',
   REFERENCIAS: ''
@@ -577,7 +623,12 @@ const sheets = {
   delFirma(key, id) { return this.post({action: 'borrarFirma', key, id}); },
   delPase(key, id) { return this.post({action: 'borrarPase', key, id}); },
   llegada(key, x) { return this.post(Object.assign({action: 'llegada', key}, x)); },
-  delLlegada(key, id) { return this.post({action: 'borrarLlegada', key, id}); }
+  delLlegada(key, id) { return this.post({action: 'borrarLlegada', key, id}); },
+  async fotos() { return (await this.get({action: 'fotos'})).fotos; },
+  addFoto(f) { return this.post(Object.assign({action: 'foto'}, f)); },
+  async fotoData(key, id) { return (await this.get({action: 'fotoData', key, id})).data; },
+  fotoVisible(key, id, visible) { return this.post({action: 'fotoVisible', key, id, visible}); },
+  delFoto(key, id) { return this.post({action: 'borrarFoto', key, id}); }
 };
 const dbStore = db => ({
   name: 'claude',
@@ -760,6 +811,57 @@ $('firmaForm').addEventListener('submit', async e => {
 });
 loadFirmas();
 
+// ---------- fotos de los invitados (solo con Google Sheets) ----------
+const fotoSrc = archivo => 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(archivo) + '&sz=w1600';
+let fotosPub = [];
+async function loadFotos() {
+  await storeReady;
+  if (!CONFIG.FOTOS || !store.fotos) return;
+  try { fotosPub = await store.fotos(); } catch (e) { return; }  // script sin fotos: la sección no aparece
+  $('fotos').hidden = false;
+  $('fgrid').innerHTML = fotosPub.map((f, i) => '<button type="button" data-fi="' + i + '" aria-label="Ver foto de ' + esc(f.nombre) + '"><img loading="lazy" src="' +
+    esc(fotoSrc(f.archivo)) + '" alt="Foto de ' + esc(f.nombre) + '"></button>').join('');
+}
+function verFoto(f) {
+  $('fvImg').src = fotoSrc(f.archivo); $('fvImg').alt = 'Foto de ' + f.nombre;
+  $('fvCap').textContent = f.nombre + ' · ' + fmtDate(f.t);
+  $('fotoView').hidden = false; $('fvClose').focus();
+}
+const cerrarFoto = () => { $('fotoView').hidden = true; $('fvImg').removeAttribute('src'); };
+$('fgrid').addEventListener('click', e => { const b = e.target.closest('button'); if (b) verFoto(fotosPub[b.dataset.fi]); });
+$('fvClose').addEventListener('click', cerrarFoto);
+$('fotoView').addEventListener('click', e => { if (e.target.id === 'fotoView') cerrarFoto(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('fotoView').hidden) cerrarFoto(); });
+async function achicar(file, max = 1600) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
+    const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', .82).split(',')[1];
+  } finally { URL.revokeObjectURL(url); }
+}
+$('fotoBtn').addEventListener('click', () => {
+  if (!$('fotoNom').value.trim()) { say('fotoStatus', 'Escribe tu nombre primero.', true); $('fotoNom').focus(); return; }
+  $('fotoFile').click();
+});
+$('fotoFile').addEventListener('change', async e => {
+  const files = [...e.target.files].slice(0, 10); e.target.value = '';
+  if (!files.length) return;
+  const nombre = $('fotoNom').value.trim().slice(0, 60), btn = $('fotoBtn');
+  btn.disabled = true; let ok = 0, mal = 0;
+  for (let i = 0; i < files.length; i++) {
+    say('fotoStatus', 'Subiendo ' + (i + 1) + ' de ' + files.length + '…');
+    try { await store.addFoto({id: 'p-' + Date.now().toString(36) + rid(), nombre, data: await achicar(files[i])}); ok++; }
+    catch (err) { mal++; }
+  }
+  btn.disabled = false;
+  say('fotoStatus', ok ? '¡Gracias, ' + nombre + '! Recibimos ' + ok + (ok === 1 ? ' foto' : ' fotos') + '. Aparecerán aquí cuando el anfitrión las apruebe.' +
+    (mal ? ' ' + mal + (mal === 1 ? ' no se pudo' : ' no se pudieron') + ' subir.' : '') : 'No se pudieron subir tus fotos. Intenta de nuevo.', !ok);
+});
+loadFotos();
+
 // ---------- panel del anfitrión ----------
 let key = '', data = null;
 const base = () => CONFIG.URL_PUBLICA || location.href.split('#')[0];
@@ -777,6 +879,7 @@ function renderPanel() {
   const llegaron = Object.values(L).reduce((n, x) => n + (Number(x.personas) || 0), 0);
   const stats = [[si.reduce((n, r) => n + (Number(r.personas) || 0), 0), 'personas confirmadas'], [si.length, 'respuestas que sí vienen'],
     [no.length, 'no podrán asistir'], [pend.length, 'pases sin responder'], [llegaron, 'personas que ya llegaron'], [data.firmas.length, 'mensajes de buenos deseos']];
+  if (data.fotos) stats.push([data.fotos.filter(f => f.visible === 'pendiente').length, 'fotos por revisar']);
   $('stats').innerHTML = stats.map(s => '<div><b>' + s[0] + '</b><span>' + s[1] + '</span></div>').join('');
   $('tR').innerHTML = R.length ? R.map(r => '<tr><td data-l="NOMBRE">' + esc(r.nombre) + '</td><td data-l="PASE">' + esc(r.pase || '—') + '</td><td data-l="ASISTE" class="' + (r.asiste === 'no' ? 'no' : '') + '">' + (r.asiste === 'no' ? 'No' : 'Sí') +
     '</td><td data-l="PERSONAS">' + esc(r.personas) + '</td><td data-l="MENSAJE">' + esc(r.mensaje) + '</td><td data-l="FECHA">' + esc(fmtDate(r.t)) + '</td><td data-l="LLEGADA">' + (L[r.id]
@@ -800,6 +903,38 @@ function renderPanel() {
   const F = data.firmas.slice().sort((a, b) => b.t - a.t);
   $('pFirmas').innerHTML = F.length ? F.map(f => '<div class="it"><div class="tx"><strong>' + esc(f.nombre) + '</strong><small>' + esc(f.mensaje) + ' · ' + esc(fmtDate(f.t)) + '</small></div>' +
     '<button class="btn small" type="button" data-delf="' + esc(f.id) + '">BORRAR</button></div>').join('') : '<p class="note">Todavía no hay mensajes.</p>';
+  renderFotosPanel();
+}
+const miniCache = {};
+function renderFotosPanel() {
+  $('fotosBox').hidden = !data.fotos;
+  if (!data.fotos) return;
+  if (data.carpeta) $('driveLink').href = data.carpeta; else $('driveLink').hidden = true;
+  const orden = {pendiente: 0, si: 1, no: 2};
+  const F = data.fotos.slice().sort((a, b) => orden[a.visible] - orden[b.visible] || b.t - a.t);
+  const est = {pendiente: 'Por revisar', si: 'Se muestra', no: 'Oculta'};
+  $('pFotos').innerHTML = F.length ? F.map(f => '<div class="pf"><img data-mini="' + esc(f.id) + '" alt="Foto de ' + esc(f.nombre) + '"' + (miniCache[f.id] ? ' src="' + miniCache[f.id] + '"' : '') + '>' +
+    '<small>' + esc(f.nombre) + ' · ' + esc(fmtDate(f.t)) + '<br><span class="tag' + (f.visible === 'si' ? ' ok' : f.visible === 'no' ? ' no' : '') + '">' + est[f.visible] + '</span></small>' +
+    (f.visible === 'si' ? '<button class="btn small" type="button" data-fvis="' + esc(f.id) + '" data-v="no">OCULTAR</button>'
+      : '<button class="btn small solid" type="button" data-fvis="' + esc(f.id) + '" data-v="si">MOSTRAR</button>') +
+    '<button class="btn small" type="button" data-delfo="' + esc(f.id) + '">BORRAR</button></div>').join('')
+    : '<p class="note">Todavía no hay fotos.</p>';
+  cargarMinis();
+}
+let minisBusy = false;
+async function cargarMinis() {
+  if (minisBusy) return; minisBusy = true;
+  try {
+    for (;;) {
+      const pend = [...document.querySelectorAll('#pFotos img[data-mini]:not([src])')].slice(0, 3);
+      if (!pend.length) break;
+      await Promise.all(pend.map(async img => {
+        const id = img.dataset.mini;
+        try { miniCache[id] = miniCache[id] || await store.fotoData(key, id); } catch (e) { miniCache[id] = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='; }
+        document.querySelectorAll('#pFotos img[data-mini="' + id + '"]').forEach(x => x.src = miniCache[id]);
+      }));
+    }
+  } finally { minisBusy = false; }
 }
 function twoTap(btn, fn) {
   if (btn.dataset.armed) { fn(); return; }
@@ -818,6 +953,12 @@ $('dash').addEventListener('click', async e => {
   if (b.dataset.force) registrar(b.dataset.force);
   if (b.dataset.delg) twoTap(b, async () => { try { await store.delGanador(key, b.dataset.delg); refresh(); } catch (err) { say('rifaStatus', 'No se pudo quitar.', true); } });
   if (b.dataset.delp) twoTap(b, async () => { try { await store.delPase(key, b.dataset.delp); refresh(); } catch (err) { say('pStatus', 'No se pudo borrar.', true); } });
+  if (b.dataset.fvis) {
+    b.disabled = true; say('fpStatus', 'Guardando…');
+    try { await store.fotoVisible(key, b.dataset.fvis, b.dataset.v); say('fpStatus', b.dataset.v === 'si' ? 'La foto ya se muestra en la invitación.' : 'La foto quedó oculta.'); refresh(); loadFotos(); }
+    catch (err) { b.disabled = false; say('fpStatus', 'No se pudo cambiar la foto.', true); }
+  }
+  if (b.dataset.delfo) twoTap(b, async () => { try { await store.delFoto(key, b.dataset.delfo); say('fpStatus', 'Foto borrada (queda en la papelera de Drive 30 días).'); refresh(); loadFotos(); } catch (err) { say('fpStatus', 'No se pudo borrar.', true); } });
   if (b.dataset.delf) twoTap(b, async () => { try { await store.delFirma(key, b.dataset.delf); refresh(); loadFirmas(); } catch (err) { say('dlStatus', 'No se pudo borrar.', true); } });
 });
 $('login').addEventListener('submit', async e => {
@@ -1009,7 +1150,7 @@ window.addEventListener('hashchange', route);
 route();
 if (!paseId()) loadPase();
 
-// música: campanitas suaves generadas en el navegador, apagada al inicio
+// música: CONFIG.MUSICA (archivo de audio) o, si está vacío, campanitas generadas en el navegador
 let ctx = null, timer = null, master = null, step = 0;
 const NOTES = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46, 523.25, 659.25, 783.99, 1046.5, 493.88, 587.33, 783.99, 587.33];
 function bell(f, t, v) {
@@ -1033,18 +1174,27 @@ function loop() {
   if (step % 8 === 0) pad3([261.63, 349.23][step / 8 % 2], t);
   step++;
 }
-$('music').addEventListener('click', async () => {
-  const btn = $('music'), on = btn.getAttribute('aria-pressed') !== 'true';
+const bgm = $('bgm');
+let musicOn = false, musicTouched = false;
+async function setMusic(on) {
+  const btn = $('music');
   try {
-    if (on) {
+    if (CONFIG.MUSICA) {
+      if (on) { if (!bgm.src) bgm.src = CONFIG.MUSICA; bgm.volume = .55; await bgm.play(); } else bgm.pause();
+    } else if (on) {
       if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = .9; master.connect(ctx.destination); }
-      await ctx.resume(); loop(); timer = setInterval(loop, 620);
+      await ctx.resume(); clearInterval(timer); loop(); timer = setInterval(loop, 620);
     } else { clearInterval(timer); if (ctx) await ctx.suspend(); }
+    musicOn = on;
     btn.setAttribute('aria-pressed', on);
     btn.setAttribute('aria-label', on ? 'Apagar música' : 'Activar música');
     $('icoOn').style.display = on ? '' : 'none'; $('icoOff').style.display = on ? 'none' : '';
   } catch (e) { /* el navegador no permitió el audio */ }
-});
+}
+$('music').addEventListener('click', () => { musicTouched = true; setMusic(!musicOn); });
+// la música empieza al abrir el sobre (los navegadores no dejan iniciarla sola)
+$('openBtn').addEventListener('click', () => { if (!musicTouched && !musicOn) setMusic(true); });
+window.addEventListener('hashchange', () => { if (location.hash === '#panel' && musicOn) setMusic(false); });
 }
 </script>
 </body>
