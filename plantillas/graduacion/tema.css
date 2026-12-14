@@ -1,0 +1,25 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@500;700&family=Allura&display=swap');
+/* Diseño GRADUACIÓN: blanco, azul rey y dorado, moderno */
+:root{
+  color-scheme:light;
+  --bg:#f5f7fb; --bg2:#e9eef7; --deep:#12234a;
+  --ink:#14213f; --ink2:#1f3466; --soft:#55607a;
+  --accent:#1f4fa3; --accent2:#b8913f; --accent-l:#173f86;
+  --line:rgba(31,79,163,.3); --tint:rgba(31,79,163,.09); --card:#fff;
+  --grad:linear-gradient(180deg,#1f4fa3 0%,#12234a 100%);
+  --btn:linear-gradient(180deg,#2a62c4,#173f86); --btn-ink:#fff;
+  --hero-over:linear-gradient(180deg,rgba(18,35,74,.55) 0%,rgba(18,35,74,.25) 35%,rgba(245,247,251,.85) 66%,var(--bg) 100%);
+  --hero-filter:brightness(.8) saturate(.5);
+  --cover:linear-gradient(160deg,#ffffff 0%,#e9eef7 60%,#d5deef 100%);
+  --glow:rgba(31,79,163,.18);
+  --f-title:'Montserrat',sans-serif; --f-script:'Allura',cursive; --f-body:'Cormorant Garamond',Georgia,serif;
+  --radius:10px;
+}
+.cin,.hero .abajo,.date .side,.month,label,.btn,#openBtn,.lugar h3,.fam h3,.box h3{letter-spacing:.12em}
+.hero .arriba{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.hero .grande{font-size:clamp(66px,19vw,110px)}
+.frame{border-color:rgba(184,145,63,.6)}.frame::before,.frame::after{border-color:#b8913f}
+.orn{color:#b8913f}
+footer{color:#e9eef7;--ink2:#e9eef7;--soft:#b9c4dc;--accent-l:#f1d48a}
+footer .gold{background:linear-gradient(180deg,#fff6d6,#d9b25a);-webkit-background-clip:text;background-clip:text}
+#music{background:#fff}
