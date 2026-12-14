@@ -1,0 +1,23 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Marcellus+SC&family=Great+Vibes&display=swap');
+/* Diseño CENA DE FIN DE AÑO: negro de gala, dorado champaña y confeti */
+:root{
+  color-scheme:dark;
+  --bg:#0d0d10; --bg2:#16161a; --deep:#060607;
+  --ink:#f4efe4; --ink2:#efe2c2; --soft:#bdb6a6;
+  --accent:#dcb862; --accent2:#c9a24c; --accent-l:#f3dc9e;
+  --line:rgba(220,184,98,.42); --tint:rgba(220,184,98,.13); --card:rgba(255,255,255,.04);
+  --grad:linear-gradient(180deg,#fff6d6 0%,#f1d48a 30%,#c39a3e 58%,#f7e2a6 80%,#9c7428 100%);
+  --btn:linear-gradient(180deg,#f3d98d,#c39a3e); --btn-ink:#0d0d10;
+  --hero-over:linear-gradient(180deg,rgba(6,6,7,.6) 0%,rgba(6,6,7,.2) 30%,rgba(13,13,16,.88) 62%,var(--bg) 100%);
+  --hero-filter:brightness(.55) saturate(.5) sepia(.25);
+  --cover:radial-gradient(ellipse at 50% 30%,#2a2416 0%,#0d0d10 55%,#000 100%);
+  --glow:rgba(241,212,138,.4);
+  --f-title:'Marcellus SC',serif; --f-script:'Great Vibes',cursive; --f-body:'Cormorant Garamond',Georgia,serif;
+  --radius:0px;
+}
+.hero .grande{font-size:clamp(60px,17vw,100px)}
+.hero .abajo{font-size:clamp(17px,5vw,24px)}
+section,#cover{background-image:radial-gradient(circle,rgba(241,212,138,.28) 1.2px,transparent 1.8px),radial-gradient(circle,rgba(255,255,255,.12) 1px,transparent 1.5px);background-size:43px 47px,29px 23px;background-position:0 0,11px 7px}
+section{background-color:var(--bg)} section.alt{background-color:var(--bg2)}
+#cover{background-color:#0d0d10}
+.frame{inset:12px;border-width:1px;outline:1px solid rgba(220,184,98,.25);outline-offset:-8px}

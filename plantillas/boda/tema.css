@@ -1,0 +1,22 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Cormorant+SC:wght@500;600&family=Pinyon+Script&display=swap');
+/* Diseño BODA: marfil, verde salvia y dorado */
+:root{
+  color-scheme:light;
+  --bg:#fbf8f2; --bg2:#f2eee4; --deep:#e9e3d5;
+  --ink:#3b3830; --ink2:#5a5243; --soft:#6f695b;
+  --accent:#9c7a34; --accent2:#b7964f; --accent-l:#7d5f22;
+  --line:rgba(156,122,52,.38); --tint:rgba(132,155,120,.18); --card:rgba(255,255,255,.7);
+  --grad:linear-gradient(180deg,#c49b48 0%,#9c7a34 55%,#7d5f22 100%);
+  --btn:linear-gradient(180deg,#c8a75c,#9c7a34); --btn-ink:#fff;
+  --hero-over:linear-gradient(180deg,rgba(251,248,242,.35) 0%,rgba(251,248,242,.05) 28%,rgba(251,248,242,.88) 60%,var(--bg) 100%);
+  --hero-filter:brightness(1.02) saturate(.55) sepia(.18);
+  --cover:radial-gradient(ellipse at 50% 30%,#ffffff 0%,#f4efe4 60%,#e7e0cf 100%);
+  --glow:rgba(183,150,79,.22);
+  --f-title:'Cormorant SC',serif; --f-script:'Pinyon Script',cursive; --f-body:'Cormorant Garamond',Georgia,serif;
+  --radius:2px;
+}
+.hero .grande{font-size:clamp(58px,17vw,96px)}
+.hero .arriba,.hero .frase{color:var(--ink2)}
+.frame{border-color:rgba(156,122,52,.45)}
+.date .day{font-weight:600}
+.count b{font-weight:600}

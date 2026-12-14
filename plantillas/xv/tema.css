@@ -1,0 +1,22 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@500;700&family=Alex+Brush&display=swap');
+/* Diseño XV AÑOS: ciruela profundo, rosa y oro rosa, con destellos */
+:root{
+  color-scheme:dark;
+  --bg:#2b0f26; --bg2:#35132f; --deep:#1c0819;
+  --ink:#fdf0f5; --ink2:#f8dce8; --soft:#dcbccb;
+  --accent:#f3b6cb; --accent2:#e39ab4; --accent-l:#ffd8e5;
+  --line:rgba(243,182,203,.42); --tint:rgba(243,182,203,.14); --card:rgba(255,255,255,.05);
+  --grad:linear-gradient(180deg,#fff3f7 0%,#f9c9d8 32%,#d98aa8 60%,#ffe3ec 84%,#c8708f 100%);
+  --btn:linear-gradient(180deg,#fbd1de,#e08aab); --btn-ink:#2b0f26;
+  --hero-over:linear-gradient(180deg,rgba(28,8,25,.55) 0%,rgba(43,15,38,.2) 30%,rgba(43,15,38,.86) 62%,var(--bg) 100%);
+  --hero-filter:brightness(.6) saturate(.9) hue-rotate(-20deg);
+  --cover:radial-gradient(ellipse at 50% 35%,#4a1a42 0%,#2b0f26 55%,#160614 100%);
+  --glow:rgba(243,182,203,.45);
+  --f-title:'Playfair Display',serif; --f-script:'Alex Brush',cursive; --f-body:'Cormorant Garamond',Georgia,serif;
+  --radius:12px;
+}
+.hero .grande{font-size:clamp(76px,23vw,124px)}
+section,#cover{background-image:radial-gradient(rgba(255,214,229,.35) 1px,transparent 1.6px),radial-gradient(rgba(255,214,229,.18) 1px,transparent 1.4px);background-size:57px 61px,31px 37px;background-position:0 0,13px 17px}
+section{background-color:var(--bg)} section.alt{background-color:var(--bg2)}
+#cover{background-color:#2b0f26}
+#cover .ini{border-radius:50% 50% 50% 50%/56% 56% 44% 44%}
